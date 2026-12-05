@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DART: O Esfaqueado</title>
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Noto+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="wrap">
+<div id="stage">
+
+  <!-- fundo / wallpaper -->
+  <div id="bg"><img id="bgImg" alt=""></div>
+
+  <!-- interface estilo Discord -->
+  <div id="discord" class="hidden">
+    <nav class="rail">
+      <div class="srv home"><img src="assets/ic_msg.webp" alt=""></div>
+      <div class="sep"></div>
+      <div class="srv active"><img src="assets/ui_omigols.webp" alt=""></div>
+      <div class="srv add"><img src="assets/ic_mais.webp" alt=""></div>
+    </nav>
+    <aside class="side">
+      <header id="srvName">Omigols</header>
+      <div class="cat">CANAIS DE TEXTO</div>
+      <div class="ch" id="chGeral"><img src="assets/ic_hash.webp" alt="">geral<span class="badge" id="badge"></span></div>
+      <div class="ch"><img src="assets/ic_hash.webp" alt="">memes</div>
+      <div class="ch" id="chSecret" style="display:none"><img src="assets/ic_hash.webp" alt="">roteiro</div>
+      <div class="cat">CANAIS DE VOZ</div>
+      <div class="ch voice" id="chVoice"><img src="assets/ic_voz.webp" alt=""><span id="voiceName">call-da-madruga</span></div>
+      <ul class="vusers" id="vusers"></ul>
+      <div class="me">
+        <div class="meav" id="meAv"><img src="assets/ic_membros.webp" alt="" style="object-fit:contain;padding:5px"></div>
+        <div class="mename"><b id="meName">você</b><small>Online</small></div>
+        <img src="assets/ic_mic.webp" alt=""><img src="assets/ic_fone.webp" alt=""><img src="assets/ic_config.webp" alt="">
+      </div>
+    </aside>
+    <main class="main">
+      <header class="top"><img id="topIco" src="assets/ic_voz.webp" alt=""><span id="topTitle">call-da-madruga</span></header>
+      <div id="callView" class="view">
+        <div id="grid"></div>
+        <div class="callbar">
+          <button><img src="assets/ic_mic.webp" alt=""></button>
+          <button><img src="assets/ic_cam.webp" alt=""></button>
+          <button><img src="assets/ic_tela.webp" alt=""></button>
+          <button class="leave"><img src="assets/ic_desligar.webp" alt=""></button>
+        </div>
+      </div>
+      <div id="chatView" class="view hidden">
+        <div id="msgs"></div>
+        <div id="typing"></div>
+        <div class="inp">Conversar em #geral</div>
+      </div>
+    </main>
+    <aside class="members" id="members"></aside>
+  </div>
+
+  <!-- minigames -->
+  <div id="mini" class="hidden"></div>
+
+  <!-- wallpaper de cena -->
+  <div id="wall" class="hidden"><img id="wallImg" alt=""><div id="wallCap"></div></div>
+
+  <!-- narração -->
+  <div id="narr" class="hidden"><div id="narrText"></div></div>
+
+  <!-- diálogo -->
+  <div id="dlg" class="hidden noselect">
+    <div class="pf"><img id="dlgPic" alt=""></div>
+    <div class="tx"><div id="dlgName"></div><div id="dlgText"></div></div>
+    <span class="nx">&#9660;</span>
+  </div>
+  <div id="choices" class="hidden noadv"></div>
+  <div id="sfxCap" class="hidden"></div>
+  <div id="flash"></div>
+
+  <!-- menu -->
+  <div id="menu">
+    <img src="assets/bg_inicio.webp" class="mbg" alt="">
+    <div class="mbox noadv">
+      <div class="rec"><span class="dot"></span> ARQUIVO RECUPERADO #0001</div>
+      <img src="assets/ui_logo.webp" class="logo" alt="DART">
+      <p class="msub">gravação de chamada · sexta-feira 13/03 · 23:40</p>
+      <div class="mrow">
+        <button class="pbtn" id="btnNew">NOVO JOGO</button>
+        <button class="pbtn alt" id="btnCont">CONTINUAR</button>
+      </div>
+      <div class="mrow">
+        <button class="pbtn alt sm" id="btnChapters">CAPÍTULOS</button>
+        <button class="pbtn alt sm" id="btnMinis">MINIGAMES</button>
+        <button class="pbtn alt sm" id="btnEnds">FINAIS</button>
+        <button class="pbtn alt sm" id="btnAch">CONQUISTAS</button>
+        <button class="pbtn alt sm" id="btnGal">GALERIA</button>
+        <button class="pbtn alt sm" id="btnCred">CRÉDITOS</button>
+        <button class="pbtn alt sm" id="btnPass">SENHA</button>
+        <button class="pbtn alt sm" id="btnFs">TELA CHEIA</button>
+      </div>
+      <div id="testTag" class="hidden">MODO TESTE · TUDO LIBERADO</div>
+      <p class="hint" id="mhint">Use fones. Clique, toque ou aperte ESPAÇO para avançar.<br>Contém temas sensíveis: violência e autolesão.</p>
+    </div>
+  </div>
+
+  <div id="panel" class="hidden noadv"></div>
+  <div id="hud" class="noadv">
+    <span id="hudChap"></span>
+    <button id="btnMute" title="Som">SOM</button>
+    <button id="btnMenu" title="Menu">MENU</button>
+  </div>
+  <div id="loading"><div>CARREGANDO <span id="ldPct">0%</span></div></div>
+  <div class="crt"></div>
+</div>
+</div>
+<script src="js/manifest.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/mini.js"></script>
+<script src="js/story.js"></script>
+</body>
+</html>
