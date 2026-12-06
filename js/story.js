@@ -104,12 +104,12 @@ async function chVelorio(){
   await S('lzin','desconfiado','A delegacia de lá tem um carro. E o carro tá quebrado. A mãe dele não sabe de nada. Alguém tem que ir.');
   await S('suri','debochando','Nego tá se achando o C.S.I.');
   await S('kwai','rindo','kkkkkkkk');
-  const k=await choose(['"Ri não, Kwai. O Dart escreveu que morreu. Tu vai rir disso?" (bravo)','"Pode rir. Mas eu vou mesmo assim." (calmo)','Não responder e sair da call'],'Como o Lzin reage?');
+  const k=await choose(['"Ri não, Kwai. O Dart escreveu que morreu. Tu vai rir disso?" (bravo)','"Pode rir. Mas eu vou mesmo assim." (calmo)','Não responder e sair da call'],'Como o Lzin reage?',{good:1});
   if(k===0){ await S('lzin','bravo','Ri não, Kwai. Suri, o Dart escreveu "diz que eu morri". Tu vai dizer isso pra mãe dele? Porque eu não vou.'); await S('suri','triste','...foi mal, Lzin.'); G.flags.lzinBravo=1; }
   else if(k===1){ await S('lzin','neutro','Pode rir. C.S.I. de Riacho do Bode. Mas eu vou mesmo assim.'); await S('suri','preocupado','...tá. Me manda notícia, tá?'); G.pts++; }
   else { G.flags.lzinSaiu=1; }
   await S('dreah','falando','Lzin, posso fazer uma reportagem sobre o caso. Sou repórter também. Com o rosto dele na TV, alguém pode reconhecer.');
-  const d=await choose(['"Faz. Quanto mais gente procurando, melhor."','"Não. Se ele fugiu por vontade própria, a TV só vai fazer ele correr mais."'],'O que o Lzin responde à Dreah?');
+  const d=await choose(['"Faz. Quanto mais gente procurando, melhor."','"Não. Se ele fugiu por vontade própria, a TV só vai fazer ele correr mais."'],'O que o Lzin responde à Dreah?',{good:1});
   G.flags.dreahTV=d===0;
   if(d===0){ await S('dreah','reporter','Então amanhã vai ao ar. Em rede nacional, se eu conseguir.'); await S('black','preocupado','Se ele tiver se escondendo, vai ter cartaz dele em tudo que é canto.'); }
   else { await S('dreah','neutro','Tá. Então eu fico de olho pelos registros. Se aparecer algo, eu te ligo.'); G.pts++; G.flags.dreahAjuda=1; }
@@ -138,7 +138,7 @@ const CLUE={
 const addC=id=>MINI.Inv.add(id,CLUE[id]);
 async function confront(who,expr,weak,ok){
   const own=MINI.Inv.clues; if(!own.length){ await S('lzin','pensativo','(Eu ainda não tenho nenhuma pista pra jogar na cara de ninguém.)'); return; }
-  const k=await choose([...own.map(c=>c.t),'(deixa pra lá)'],`Qual pista o Lzin mostra pra ${CH[who].n}?`,{right:true});
+  const k=await choose([...own.map(c=>c.t),'(deixa pra lá)'],`Qual pista o Lzin mostra pra ${CH[who].n}?`,{right:true,good:own.map((c,i)=>weak.includes(c.id)?i:-1).filter(i=>i>=0)});
   if(k===own.length) return;
   if(weak.includes(own[k].id)) await ok(own[k].id); else { await S(who,expr,'E o que isso tem a ver comigo, rapaz?'); MINI.Inv.hours=Math.max(0,MINI.Inv.hours-0); }
 }
@@ -193,9 +193,9 @@ async function chDetetive(){
   // acusação
   hideDlg(); MINI.root().innerHTML=`<img src="${A('bg_praca')}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.35)" alt=""><div class="note noadv" id="note"></div>`; MINI.note();
   await S('lzin','pensativo','Hora de fechar o caso. O que eu escrevo no relatório pra equipe?');
-  const a1=await choose(['O Dart foi sequestrado pelos capangas do agiota','O Dart fugiu com a namorada','O Dart armou o próprio sumiço','O Dart está escondido em Riacho do Bode'],'1/3 · O que aconteceu com o Dart?',{right:true});
-  const a2=await choose(['O primo Tonho (e o Zé)','Seu Raimundo','Cícero, o mototaxista','Ninguém, ele fez tudo sozinho'],'2/3 · Quem ajudou (ou quem é culpado)?',{right:true});
-  const a3=await choose(['Pro mato, como disse na mensagem','Pra Fortaleza, e ficou lá','Pra fora do país: Grécia','Não faço ideia'],'3/3 · Pra onde ele foi?',{right:true});
+  const a1=await choose(['O Dart foi sequestrado pelos capangas do agiota','O Dart fugiu com a namorada','O Dart armou o próprio sumiço','O Dart está escondido em Riacho do Bode'],'1/3 · O que aconteceu com o Dart?',{right:true,good:2});
+  const a2=await choose(['O primo Tonho (e o Zé)','Seu Raimundo','Cícero, o mototaxista','Ninguém, ele fez tudo sozinho'],'2/3 · Quem ajudou (ou quem é culpado)?',{right:true,good:0});
+  const a3=await choose(['Pro mato, como disse na mensagem','Pra Fortaleza, e ficou lá','Pra fora do país: Grécia','Não faço ideia'],'3/3 · Pra onde ele foi?',{right:true,good:2});
   const right=(a1===2)+(a2===0)+(a3===2); G.flags.inv=right; G.pts+=right; if(right===3) Ach.give('detetive');
   G.flags.accuseWrong=(a1===0||a1===3);
   G.flags.sabeGrecia=a3===2;
@@ -314,7 +314,7 @@ async function chHack(){
   await S('juh','triste','E o único item que ele não marcou foi "avisar a mãe".');
   if(G.flags.rascunho) await S('lzin','triste','Ele deixou um rascunho pra mim. Ele sabia que ia ser eu. E disse onde é a porta.');
   await S('lzin','pensativo','Agora a gente decide o que fazer com isso.');
-  const k=await choose(['Postar tudo no #geral: todo mundo merece saber da armação','Contar só pra Dona Socorro, com cuidado','Mandar uma mensagem direta pro Dart, onde quer que ele esteja','Guardar segredo até ter certeza'],'O que o Lzin faz com a verdade?');
+  const k=await choose(['Postar tudo no #geral: todo mundo merece saber da armação','Contar só pra Dona Socorro, com cuidado','Mandar uma mensagem direta pro Dart, onde quer que ele esteja','Guardar segredo até ter certeza'],'O que o Lzin faz com a verdade?',{good:2});
   if(k===0){ G.flags.expos=1; G.pts-=2; Ach.give('expos'); await S('juh','preocupado','Isso vai virar print em todo grupo da cidade em dez minutos, Lzin.'); await S('lzin','neutro','Ele mentiu pra todo mundo. Todo mundo vai saber.'); }
   if(k===1){ G.flags.contouMae=1; G.pts++; await S('gieny','feliz_chorando','Ela precisa saber que o filho tá vivo. O resto ele explica.'); }
   if(k===2){ G.flags.dm=1; G.pts++; Ach.give('dm'); await S('lzin','falando','Vou escrever pra ele. Se ele ainda tiver o celular, ele vai ler.'); hideDlg(); Chat.open('dm-dart',true); await Chat.msg('lzin','Dart. A gente sabe de tudo. Ninguém tá com raiva do jeito que tu acha. Tua mãe acende uma vela todo dia. Volta. Ou pelo menos liga. — Lzin',{type:true,time:'hoje às 06:02'}); await waitClick(4000); }
@@ -366,7 +366,7 @@ async function ch6(){
   await S('dart','assustado','Teu controle tem macro. Só pode.');
   await S('marie','implicando','A Moninha disse que tu ias dizer exatamente isso.');
   await S('moninha','neutro','...Ei. A Marie viu o teu nome numa notícia do Brasil. Diz que tu morreste.');
-  const v=await choose(['Contar a verdade pra Moninha: foi tudo armado','Mentir: "foi um engano da polícia"','Mudar de assunto: "revanche?"'],'O que o Dart responde?');
+  const v=await choose(['Contar a verdade pra Moninha: foi tudo armado','Mentir: "foi um engano da polícia"','Mudar de assunto: "revanche?"'],'O que o Dart responde?',{good:0});
   if(v===0){ G.flags.verdadeMoninha=1; G.pts++; Ach.give('verdade'); await S('dart','arrependido','Fui eu. Eu armei tudo. A namorada, o agiota, os tiros. Pra sumir e ir pra Grécia.'); await S('moninha','irritada','Tu és completamente doido. ...Mas pelo menos não mentiste pra mim.'); await S('marie','neutro','Ela vai contar pros teus amigos se tu não contares.'); await S('moninha','falando','Vou mesmo. Tens até chegar na Grécia.'); }
   if(v===1){ G.pts--; await S('dart','nervoso','Foi um engano. A polícia confundiu meu nome.'); await S('moninha','desconfiado','Hum. Tu és péssimo a mentir, sabias?'); }
   if(v===2){ await S('dart','sarcastico','Revanche?'); await S('moninha','irritada','Fugir de pergunta é coisa de culpado, anão.'); }
@@ -374,6 +374,10 @@ async function ch6(){
   await S('dart','arrependido','Ainda não. Primeiro eu preciso chegar num lugar.');
   MINI.close();
   await scene('w21','Eles jogaram até as quatro da manhã. A Moninha ganhou todas. Por um.');
+  await arthurGalao();
+}
+
+async function arthurGalao(){
   SFX.music('tense');
   await scene('w22',['Na saída, o Dart deu de cara com o Arthur, o gato do bairro, parado na frente da casa da Moninha.','Com um galão de gasolina.','O Arthur olhou pra ele. Ele olhou pro Arthur. Os dois fingiram que nada tinha acontecido.']);
   hideScene();
@@ -382,7 +386,7 @@ async function ch6(){
   await S('arthur','galao','É um presente pra Moninha, chefe.');
   await S('dart','assustado','Tu vai tacar fogo nela, dog?');
   await S('arthur','neutro','...Você não tinha que ir embora?');
-  const g=await choose(['Tirar o galão do Arthur e jogar no lixo','Ir embora (tem um avião pra pegar)'],'O que o Dart faz?');
+  const g=await choose(['Tirar o galão do Arthur e jogar no lixo','Ir embora (tem um avião pra pegar)'],'O que o Dart faz?',{good:0});
   if(g===0){ G.flags.galao=1; Ach.give('galao'); await S('dart','assustado','Me dá isso aqui.'); await S('arthur','galao','...Tenho outro em casa, chefe.'); hideDlg(); await narr(['O Arthur não piscou.','O Dart foi embora ainda mais preocupado.']); }
   else { hideDlg(); await narr(['O Arthur não piscou.','O Dart foi embora preocupado. Mas tinha um avião pra pegar.']); }
   MINI.close(); bg(null); SFX.stop();
@@ -395,7 +399,7 @@ async function ch7(){
   await scene('w08',['Do outro lado da passagem, o sol nasceu sobre uma cidade que não deveria existir.','Templos pintados. Mercado cheio. E uns velhos discutindo na praça como se fosse grupo de família no zap.']);
   hideScene();
   MINI.debateOpen('bg_agora'); let cl=10; MINI.clar(cl);
-  const round=async(who,opts,good,after)=>{ let wrong=0; const used=new Set(); while(true){ const av=opts.map((o,i)=>i).filter(i=>!used.has(i)).sort(()=>Math.random()-.5); const k=av[await choose(av.map(i=>({t:opts[i][0],card:true})),`Escolha uma carta · erros nesta rodada: ${wrong}/2`)]; if(k===good){ cl+=22; MINI.clar(cl); SFX.ok(); await PS(who,opts[k][2]||'sorrindo',opts[k][1]); if(after) await after(); return true; } used.add(k); wrong++; SFX.bad(); cl=Math.max(0,cl-10); MINI.clar(cl); await PS(who,opts[k][2]||'falando',opts[k][1]); if(wrong>=2){ await PS(who,'neutro','Tá, essa rodada tu perdeu. Bora pra próxima antes que eu durma.'); return false; } } };
+  const round=async(who,opts,good,after)=>{ let wrong=0; const used=new Set(); while(true){ const av=opts.map((o,i)=>i).filter(i=>!used.has(i)).sort(()=>Math.random()-.5); const k=av[await choose(av.map(i=>({t:opts[i][0],card:true})),`Escolha uma carta · erros nesta rodada: ${wrong}/2`,{good:av.indexOf(good)})]; if(k===good){ cl+=22; MINI.clar(cl); SFX.ok(); await PS(who,opts[k][2]||'sorrindo',opts[k][1]); if(after) await after(); return true; } used.add(k); wrong++; SFX.bad(); cl=Math.max(0,cl-10); MINI.clar(cl); await PS(who,opts[k][2]||'falando',opts[k][1]); if(wrong>=2){ await PS(who,'neutro','Tá, essa rodada tu perdeu. Bora pra próxima antes que eu durma.'); return false; } } };
   // Diógenes
   await PS('diogenes','debochando','Sai da frente do meu sol.');
   await S('dart','grecia_falando','Eu nem tô na frente do sol.');
@@ -494,11 +498,24 @@ async function endParabens(){
   Members.list=['dart','kwai','navirx','black','suri','lzin','gieny','juh','dreah','smoka','euros'];
   const all=['kwai','navirx','black','suri','lzin','gieny','juh','moninha','marie','dreah','smoka','euros','arthur'];
   Call.start({channel:'parabéns',big:'dart',pad:0,members:[{id:'dart',expr:'neutro'},...all.map(id=>({id,expr:'neutro'}))],online:[...Members.list]});
-  $('#topTitle').textContent='parabéns'; let au=null; try{ au=new Audio('audio/parabens.mp3'); au.onerror=()=>{ au=null; SFX.music('happy'); }; au.play().catch(()=>{ au=null; SFX.music('happy'); }); }catch(e){ SFX.music('happy'); }
+  $('#topTitle').textContent='parabéns'; SFX.stop();
   await S('dart','neutro','...por que vocês me chamaram aqui?');
-  hideDlg(); await wait(800);
+  hideDlg(); await wait(600);
+  // áudio opcional local: audio/parabens.mp3 (sincronizado pelos tempos abaixo)
+  let au=null; try{ au=new Audio('audio/parabens.mp3'); await new Promise((ok,no)=>{ au.onerror=no; au.play().then(ok,no); setTimeout(no,2500); }); }catch(e){ au=null; }
   const line={kwai:'Parabéns.',navirx:'Parabéns.',black:'Parabéns.',suri:'Parabéns.',lzin:'Parabéns.',gieny:'Parabéns.',juh:'Parabéns.',moninha:'Parabéns, anão.',marie:'Parabéns.',dreah:'Parabéns.',smoka:'Parabéns.',euros:'Parabéns.',arthur:'Parabéns (da cadeia).'};
-  for(const id of all){ const ex=id==='arthur'?'preso_parabens':'parabens'; Call.set(id,ex); Call.speak(id,true); Call.zoom(id); Call.bubble(id,'PARABÉNS',2200); if(Call.zt){ const b=document.createElement('div'); b.className='bub'; b.textContent=line[id].toUpperCase(); Call.zt.appendChild(b); } Voice.say(id,line[id].replace(/\(.*?\)/,'')); SFX.clap(); SFX.clap(.15); SFX.clap(.3); await wait(1500); Call.speak(id,false); Call.set(id,id==='arthur'?'preso_aplaudindo':'aplaudindo'); }
+  if(window.__alog&&au) __alog(JSON.stringify({ev:'sfx',k:'parabens',t0:0,vol:1}));
+  const zoomOn=id=>{ const ex=id==='arthur'?'preso_parabens':'parabens'; Call.set(id,ex); Call.speak(id,true); Call.zoom(id); Call.bubble(id,'PARABÉNS',2200); if(Call.zt){ const b=document.createElement('div'); b.className='bub'; b.textContent=line[id].toUpperCase(); Call.zt.appendChild(b); } };
+  const zoomOff=id=>{ Call.speak(id,false); Call.set(id,id==='arthur'?'preso_aplaudindo':'aplaudindo'); };
+  if(au){
+    // vozes: F F F F M F M M (bicho) M M F M + todos juntos
+    const CUES=[[0.35,'suri'],[1.7,'gieny'],[3.0,'juh'],[4.3,'dreah'],[5.4,'black'],[6.6,'marie'],[7.85,'navirx',{from:11.6,len:0.95,rate:0.93}],[8.95,'kwai'],[10.4,'euros'],[11.65,'lzin'],[12.95,'smoka'],[14.25,'moninha'],[15.35,'arthur'],[16.9,'*']];
+    let prev=null;
+    for(const [t,id,dup] of CUES){ while(au.currentTime<t-0.05&&!au.ended&&!au.paused) await wait(30); if(prev) zoomOff(prev); if(dup){ try{ const d=new Audio(au.src); d.preservesPitch=false; d.mozPreservesPitch=false; d.webkitPreservesPitch=false; d.playbackRate=dup.rate; d.currentTime=dup.from; const v=au.volume; au.volume=0; d.play().catch(()=>{}); setTimeout(()=>{ d.pause(); au.volume=v; },dup.len/dup.rate*1000); }catch(e){} } if(id==='*'){ Call.unzoom(); for(const x of all) Call.set(x,x==='arthur'?'preso_parabens':'parabens'); prev=null; break; } zoomOn(id); prev=id; }
+    while(!au.ended&&!au.paused) await wait(100);
+    SFX.music('happy');
+  } else { SFX.music('happy');
+  for(const id of all){ const ex=id==='arthur'?'preso_parabens':'parabens'; Call.set(id,ex); Call.speak(id,true); Call.zoom(id); Call.bubble(id,'PARABÉNS',2200); if(Call.zt){ const b=document.createElement('div'); b.className='bub'; b.textContent=line[id].toUpperCase(); Call.zt.appendChild(b); } Voice.say(id,line[id].replace(/\(.*?\)/,'')); SFX.clap(); SFX.clap(.15); SFX.clap(.3); await wait(1500); Call.speak(id,false); Call.set(id,id==='arthur'?'preso_aplaudindo':'aplaudindo'); } }
   Call.unzoom();
   SFX.applause(4);
   for(const id of all) Call.set(id,id==='arthur'?'preso_aplaudindo':'aplaudindo');
@@ -530,7 +547,7 @@ async function maeCall(){
    [['"Eu achei que ninguém ia sentir minha falta."','"Eu precisava de umas férias, só isso."'],0,'socorro','chorando','Eu acendi uma vela por dia. Seis velas, Dart.','Férias? Seis dias sem saber se meu filho tava vivo?'],
    [['"Eu vou voltar. E vou contar tudo pessoalmente."','"Eu não sei se eu volto."'],0,'socorro','falando','Então volta. Eu faço o cuscuz.','...então não me liga mais até saber.']
   ];
-  for(const [opts,good,w,e,okT,badT] of q){ const k=await choose(opts,'O que o Dart diz pra mãe?'); if(k===good){ G.flags.h++; await S(w,e,okT); } else await S(w,'desconfiada',badT); }
+  for(const [opts,good,w,e,okT,badT] of q){ const k=await choose(opts,'O que o Dart diz pra mãe?',{good}); if(k===good){ G.flags.h++; await S(w,e,okT); } else await S(w,'desconfiada',badT); }
   Call.end(); SFX.stop();
   if(G.flags.h>=4) Ach.give('mae');
   if(G.flags.h>=3) await narr(['Ela não perguntou mais nada.','Só disse: "Volta pra casa."']);
@@ -693,7 +710,7 @@ async function aeroporto(){
     MINI.root; const tv=document.createElement('img'); tv.src=A('it_tv'); tv.style.cssText='position:absolute;left:50%;top:40px;width:560px;transform:translateX(-50%);z-index:8'; $('#mini').appendChild(tv);
     if(G.flags.dreahTV) await S('dreah','reporter','Aqui é Dreah, direto de Riacho do Bode. O jovem conhecido como Dart segue desaparecido. A mãe dele fez um apelo.',{name:'Dreah (TV)'}); else await S('reporter','falando','No interior do Ceará, uma mãe procura o filho desaparecido desde sexta.',{name:'Telejornal'});
     tv.style.opacity=.25; await S('socorro','chorando','Meu filho... se você tá vendo isso, só me liga. Eu não quero saber de nada. Só liga.',{name:'Dona Socorro (TV)'});
-    const k=await choose(['Parar e olhar a TV','Seguir em frente sem olhar'],'A mãe dele está na TV.');
+    const k=await choose(['Parar e olhar a TV','Seguir em frente sem olhar'],'A mãe dele está na TV.',{good:0});
     G.flags.tv=k===0; if(k===0) Ach.give('tv');
     if(k===0){ await S('dart','tosco_bigode','(As mãos dele tremeram tanto que o bigode quase caiu.)',{name:'Dart'}); } else { await S('dart','tosco_andando','(Ele não olhou. Quem tem medo de ver já sabe o que vai sentir.)',{name:'Dart'}); }
     tv.remove(); }};
@@ -719,7 +736,7 @@ async function duelo(){
   ];
   for(const [prov,ops,good] of R){
     await S('moninha','implicando',prov);
-    const k=await choose(ops,'Responde à altura (pouca altura, mas responde)');
+    const k=await choose(ops,'Responde à altura (pouca altura, mas responde)',{good});
     if(k===good){ pd++; SFX.fx('sfx_tiro_jogo',0,.6); flash(false,80); upd(); await S('marie','rindo',['Ui! Ele respondeu à altura. Pouca altura, mas respondeu.','KKKKK essa doeu. Moninha, levanta.','Headshot verbal.','Ela vai lembrar disso no casamento dela.','O baixinho tem munição!'][pd%5]); }
     else { pm++; SFX.hit(); flash(true,80); upd(); await S('marie','implicando',['Fraquinho.','Isso foi uma resposta ou um suspiro?','Moninha 1, dignidade do Dart 0.','Até o Arthur responde melhor que isso.'][pm%4]); }
   }

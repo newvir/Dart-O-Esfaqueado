@@ -37,7 +37,7 @@ document.addEventListener('pointerdown',e=>{ SFX.resume(); if(e.target.closest('
 document.addEventListener('keydown',e=>{ if(e.code==='Space'||e.code==='Enter'){ if(document.activeElement&&document.activeElement.tagName==='BUTTON') return; e.preventDefault(); onAdv(); } });
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function waitClick(timeout){ return new Promise(r=>{ let t; adv=()=>{clearTimeout(t);r();}; if(timeout) t=setTimeout(()=>{ if(adv){adv=null;} r(); },timeout); }); }
-function typeText(el,text,ms=24){ return new Promise(res=>{ let i=0; el.textContent=''; const iv=setInterval(()=>{ i++; el.textContent=text.slice(0,i); if(i%3===0) SFX.tick(); if(i>=text.length){ clearInterval(iv); adv=null; res(); } },ms); adv=()=>{ clearInterval(iv); el.textContent=text; res(); }; }); }
+function typeText(el,text,ms=24){ window.__typing=1; return new Promise(res=>{ let i=0; el.textContent=''; const iv=setInterval(()=>{ i++; el.textContent=text.slice(0,i); if(i%3===0) SFX.tick(); if(i>=text.length){ clearInterval(iv); adv=null; window.__typing=0; res(); } },ms); adv=()=>{ clearInterval(iv); el.textContent=text; window.__typing=0; res(); }; }); }
 
 /* ----- escala do palco ----- */
 function fit(){ const s=Math.min(innerWidth/1280,innerHeight/720); $('#stage').style.transform=`scale(${s})`; }
@@ -67,7 +67,7 @@ async function say(who,expr,text,opt={}){
   if(!opt.keep) show('#dlg',false);
 }
 function hideDlg(){ show('#dlg',false); }
-function choose(opts,q,o={}){ return new Promise(r=>{ const box=$('#choices'); box.className=o.right?'noadv right':'noadv'; box.innerHTML=(q?`<div class="q">${q}</div>`:''); opts.forEach((o,i)=>{ const b=document.createElement('button'); b.className='cbtn'+(o.card?' card':''); b.textContent=(typeof o==='string'?o:o.t); b.onclick=e=>{ e.stopPropagation(); SFX.click(); show('#choices',false); r(i); }; box.appendChild(b); }); show('#choices'); box.querySelector('button').focus(); }); }
+function choose(opts,q,o={}){ const G_=o.good; const o_good=i=>G_!==undefined&&(Array.isArray(G_)?G_.includes(i):G_===i); return new Promise(r=>{ const box=$('#choices'); box.className=opts.length>8?'noadv many lots':opts.length>5?'noadv many':(o.right?'noadv right':'noadv'); box.innerHTML=(q?`<div class="q">${q}</div>`:''); opts.forEach((o,i)=>{ const b=document.createElement('button'); b.className='cbtn'+(o.card?' card':''); b.textContent=(typeof o==='string'?o:o.t); if(window.__AUTO&&o_good(i)) b.dataset.good=1; b.onclick=e=>{ e.stopPropagation(); SFX.click(); show('#choices',false); r(i); }; box.appendChild(b); }); show('#choices'); box.querySelector('button').focus(); }); }
 
 /* ----- Discord: chamada ----- */
 const Call={open:false,m:{},

@@ -33,6 +33,7 @@ const MINI={
         const oy=GY-h+8; if(!(o.got)) x.drawImage(im,o.x,oy,w,h);
         const inX=o.x+w*.2<px+30&&o.x+w*.8>px-30; if(inX&&hurt<=0&&!o.hit){ let hit=false; if(o.high) hit=!sl; else if(o.hole) hit=y>=GY-5; else hit=y>GY-h+25; if(hit){ o.hit=1; lives--; hurt=.9; SFX.hit(); if(o.k==='ob_bode') SFX.fx('sfx_bode',0,.7); shake(250); } } }
       obs=obs.filter(o=>o.x>-400);
+      if(window.__AUTO){ for(const o of obs){ if(o.c||o.hit) continue; const w=W(I[o.k],o.h); const dx=o.x+w*.2-(px+30); if(o.high){ if(dx>0&&dx<spd*.22) duck(); } else if(dx>0&&dx<spd*.2) jump(); } }
       // jogador
       const sk=hurt>0?'dart_caindo':y<GY?'dart_pulando':sl?'dart_deslizando':'dart_correndo'; const im=I[sk]; const ph=sl?120:180; const bob=(sk==='dart_correndo')?Math.abs(Math.sin(t*14))*8:0;
       if(!(hurt>0&&Math.floor(t*12)%2)) x.drawImage(im,px-W(im,ph)/2,y-ph-bob+8,W(im,ph),ph);
@@ -86,7 +87,7 @@ const MINI={
   /* ---------- 3. quadro de pistas ---------- */
   board(cards,slots){ return new Promise(done=>{
     const m=this.root(); let sel=null, ok=0, errs=0;
-    m.innerHTML=`<div class="board"></div><div class="mtitle" style="z-index:2">QUADRO DA JUH · clique numa pista e depois na conclusão certa (ou descarte)</div><div class="board"><div class="cards">${cards.map((c,i)=>`<button class="pcard noadv" data-i="${i}">${c.t}</button>`).join('')}</div><div class="slots">${slots.map((s,i)=>`<button class="slot noadv" data-i="${i}"><b>${s}</b><span></span></button>`).join('')}</div></div>`;
+    m.innerHTML=`<div class="board"></div><div class="mtitle" style="z-index:2">QUADRO DA JUH · clique numa pista e depois na conclusão certa (ou descarte)</div><div class="board"><div class="cards">${cards.map((c,i)=>`<button class="pcard noadv" data-i="${i}" ${window.__AUTO?`data-s="${c.s}"`:""}>${c.t}</button>`).join('')}</div><div class="slots">${slots.map((s,i)=>`<button class="slot noadv" data-i="${i}"><b>${s}</b><span></span></button>`).join('')}</div></div>`;
     m.querySelectorAll('.pcard').forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(b.classList.contains('used')) return; m.querySelectorAll('.pcard').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sel=+b.dataset.i; SFX.click(); });
     m.querySelectorAll('.slot').forEach(s=>s.onclick=e=>{ e.stopPropagation(); if(sel===null) return; const c=cards[sel]; if(c.s===+s.dataset.i){ SFX.ok(); const sp=s.querySelector('span'); sp.textContent+=(sp.textContent?' · ':'')+c.t; s.classList.add('ok'); const b=m.querySelector(`.pcard[data-i="${sel}"]`); b.classList.add('used'); b.classList.remove('sel'); sel=null; ok++; if(ok===cards.length) setTimeout(()=>{ this.close(); done(errs); },900); } else { errs++; SFX.bad(); shake(200); cap('A JUH NÃO CONCORDA',900); } });
   }); },
@@ -94,7 +95,7 @@ const MINI={
   /* hack: perfil público (OSINT) */
   feed(posts){ return new Promise(done=>{
     const m=this.root(); const seen=new Set();
-    m.innerHTML=`<img src="${A('bg_hack')}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35" alt=""><div class="mtitle">PERFIL PÚBLICO DO DART · clique nos posts pra procurar pistas da senha</div><div class="feed">${posts.map((p,i)=>`<button class="post noadv" data-i="${i}"><b>@dart.ce</b><time>${p.d}</time><p>${p.t}</p></button>`).join('')}</div><button class="pbtn noadv" id="fdOut" style="position:absolute;right:40px;bottom:30px">TENTAR A SENHA</button><div class="note noadv" id="note" style="top:90px"></div>`;
+    m.innerHTML=`<img src="${A('bg_hack')}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35" alt=""><div class="mtitle">PERFIL PÚBLICO DO DART · clique nos posts pra procurar pistas da senha</div><div class="feed">${posts.map((p,i)=>`<button class="post noadv" data-i="${i}"><b>@dart.ce</b><time>${p.d}</time><p>${p.t}</p></button>`).join('')}</div><button class="pbtn noadv" id="fdOut" style="position:absolute;left:40px;bottom:30px">TENTAR A SENHA</button><div class="note noadv" id="note" style="top:90px"></div>`;
     this.note();
     m.querySelectorAll('.post').forEach(b=>b.onclick=async e=>{ e.stopPropagation(); if(m.dataset.busy) return; m.dataset.busy=1; const p=posts[+b.dataset.i]; b.classList.add('seen'); SFX.click(); if(p.fn) await p.fn(); delete m.dataset.busy; });
     m.querySelector('#fdOut').onclick=e=>{ e.stopPropagation(); if(m.dataset.busy) return; done(); };

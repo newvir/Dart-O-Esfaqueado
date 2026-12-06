@@ -278,3 +278,19 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .lt{position:absolute;left:0;right:0;bottom:30px;background:linear-gradient(90deg,#0b2a7a,#1f4fd0);border-top:3px solid #ffd400;padding:5px 12px;color:#fff;font:22px var(--vt)}.lt b{font:12px var(--px);color:#ffd400;margin-right:10px}
 .tick{position:absolute;left:0;right:0;bottom:0;height:30px;background:#d01010;color:#fff;font:22px/30px var(--vt);white-space:nowrap;overflow:hidden}.tick span{display:inline-block;padding-left:100%;animation:tk 22s linear infinite}
 @keyframes tk{to{transform:translateX(-100%)}}
+/* overflow fixes */
+#choices{overflow-y:auto;justify-content:safe center}
+#choices .cbtn{flex-shrink:0}
+#choices.many{display:grid;grid-template-columns:repeat(2,560px);justify-content:center;align-content:safe center;gap:10px 16px}
+#choices.many .q{grid-column:1/-1;max-width:none}
+#choices.many .cbtn{width:560px;font-size:21px;line-height:1.1;padding:8px 12px;min-height:auto;height:auto}
+#choices.many{grid-auto-rows:max-content;padding:60px 30px 30px}
+#choices.many.right{grid-template-columns:repeat(2,440px);justify-content:end}
+#choices.many.right .cbtn{width:440px}
+.board .cards{max-height:615px;overflow-y:auto;padding:8px 6px 8px 0}
+.pcard{font-size:20px;min-height:70px}
+.note{max-height:480px;overflow-y:auto}
+#mini .pbtn[style*="absolute"],#fdOut,#insOut{z-index:20}
+.mtitle{right:540px;font-size:14px;line-height:1.5}
+#choices.lots{grid-template-columns:repeat(3,390px);background:#000c}
+#choices.lots .cbtn{width:390px;font-size:19px}

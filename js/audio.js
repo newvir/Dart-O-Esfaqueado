@@ -5,7 +5,7 @@ const SFX=(()=>{
   function resume(){ init(); if(ctx&&ctx.state==='suspended') ctx.resume(); }
   const now=()=>ctx.currentTime;
   const HA=new Set(window.AUDIO||[]); const cache={};
-  function file(k,t0=0,vol=.9){ if(!HA.has(k)||muted) return HA.has(k); const go=()=>{ try{ let a=cache[k]; if(!a||!a.paused){ a=new Audio('audio/'+k+'.mp3'); cache[k]=a; } a.volume=vol; a.currentTime=0; a.play().catch(()=>{}); }catch(e){} }; if(t0) setTimeout(go,t0*1000); else go(); return true; }
+  function file(k,t0=0,vol=.9){ if(window.__alog&&HA.has(k)) window.__alog(JSON.stringify({ev:'sfx',k,t0,vol})); if(!HA.has(k)||muted) return HA.has(k); const go=()=>{ try{ let a=cache[k]; if(!a||!a.paused){ a=new Audio('audio/'+k+'.mp3'); cache[k]=a; } a.volume=vol; a.currentTime=0; a.play().catch(()=>{}); }catch(e){} }; if(t0) setTimeout(go,t0*1000); else go(); return true; }
   let mus=null;
   const MUS={call:'mus_call',run:'mus_fuga',game:'mus_jogo',happy:'mus_feliz',menu:'mus_menu',sad:'mus_menu',tense:'mus_tensao',invest:'mus_investigacao',board:'mus_quadro',hack:'mus_hack',aero:'mus_aeroporto',lisboa:'mus_lisboa',greek:'mus_grecia',volta:'mus_volta'};
   function tone(f,d,type='square',v=.15,t0=0,slide=0){ if(!ctx) return; const o=ctx.createOscillator(),g=ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f,now()+t0); if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),now()+t0+d); g.gain.setValueAtTime(v,now()+t0); g.gain.exponentialRampToValueAtTime(.0001,now()+t0+d); o.connect(g); g.connect(master); o.start(now()+t0); o.stop(now()+t0+d+.05); }
@@ -35,10 +35,10 @@ const SFX=(()=>{
     plane(){ if(file('sfx_aviao',0,.6)) return; noise(3,.25,0,'lowpass',300); },
     fx(k,t0=0,v=.8){ file(k,t0,v); },
     title(){ if(file('sfx_titulo',0,.7)) return; S.metal(); },
-    music(mood){ S.stop(); const k=MUS[mood]; const synth=()=>{ if(!ctx) return; clearInterval(musicTimer); const sc={calm:[220,277,330,415],call:[220,277,330,415],tense:[110,131,147,156],run:[110,131,147,156],greek:[294,330,349,440,494],happy:[262,330,392,523],sad:[196,233,294,349],game:[262,330,392,523,659]}[mood]||[262,330,392,523]; let i=0; const step=/tense|run/.test(mood)?.42:mood==='game'?.16:.3; const tick=()=>{ if(!ctx) return; const f=sc[i%sc.length]*(i%8<4?1:2); tone(f,step*1.6,/tense|run/.test(mood)?'sawtooth':'triangle',.045); if(i%4===0) tone(sc[0]/2,step*3,'sine',.06); i++; }; tick(); musicTimer=setInterval(tick,step*1000); };
+    music(mood){ S.stop(); const k=MUS[mood]; if(window.__alog) window.__alog(JSON.stringify({ev:'mus',mood,k})); const synth=()=>{ if(!ctx) return; clearInterval(musicTimer); const sc={calm:[220,277,330,415],call:[220,277,330,415],tense:[110,131,147,156],run:[110,131,147,156],greek:[294,330,349,440,494],happy:[262,330,392,523],sad:[196,233,294,349],game:[262,330,392,523,659]}[mood]||[262,330,392,523]; let i=0; const step=/tense|run/.test(mood)?.42:mood==='game'?.16:.3; const tick=()=>{ if(!ctx) return; const f=sc[i%sc.length]*(i%8<4?1:2); tone(f,step*1.6,/tense|run/.test(mood)?'sawtooth':'triangle',.045); if(i%4===0) tone(sc[0]/2,step*3,'sine',.06); i++; }; tick(); musicTimer=setInterval(tick,step*1000); };
       if(!k){ synth(); return; }
       try{ const a=new Audio('audio/'+k+'.mp3'); a.loop=true; a.volume=muted?0:.45; mus=a; let fell=false; const fb=()=>{ if(fell||mus!==a) return; fell=true; mus=null; synth(); }; a.onerror=fb; a.play().catch(fb); }catch(e){ synth(); } },
-    stop(){ clearInterval(musicTimer); musicTimer=null; if(mus){ const m=mus; mus=null; let v=m.volume; const iv=setInterval(()=>{ v-=.05; if(v<=0){ clearInterval(iv); m.pause(); } else m.volume=v; },60); } }
+    stop(){ if(window.__alog) window.__alog(JSON.stringify({ev:'stop'})); clearInterval(musicTimer); musicTimer=null; if(mus){ const m=mus; mus=null; let v=m.volume; const iv=setInterval(()=>{ v-=.05; if(v<=0){ clearInterval(iv); m.pause(); } else m.volume=v; },60); } }
   };
   return S;
 })();
