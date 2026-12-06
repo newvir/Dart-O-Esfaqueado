@@ -499,10 +499,11 @@ async function endParabens(){
   const all=['kwai','navirx','black','suri','lzin','gieny','juh','moninha','marie','dreah','smoka','euros','arthur'];
   Call.start({channel:'parabéns',big:'dart',pad:0,members:[{id:'dart',expr:'neutro'},...all.map(id=>({id,expr:'neutro'}))],online:[...Members.list]});
   $('#topTitle').textContent='parabéns'; SFX.stop();
+  const pre=new Audio(); pre.preload='auto'; pre.src='audio/parabens.mp3'; try{ pre.load(); }catch(e){}
   await S('dart','neutro','...por que vocês me chamaram aqui?');
   hideDlg(); await wait(600);
   // áudio opcional local: audio/parabens.mp3 (sincronizado pelos tempos abaixo)
-  let au=null; try{ au=new Audio('audio/parabens.mp3'); await new Promise((ok,no)=>{ au.onerror=no; au.play().then(ok,no); setTimeout(no,2500); }); }catch(e){ au=null; }
+  let au=null; try{ au=pre; await new Promise((ok,no)=>{ if(au.error) return no(); au.onerror=no; au.play().then(ok,no); setTimeout(no,12000); }); }catch(e){ try{ au&&au.pause(); }catch(_){} au=null; }
   const line={kwai:'Parabéns.',navirx:'Parabéns.',black:'Parabéns.',suri:'Parabéns.',lzin:'Parabéns.',gieny:'Parabéns.',juh:'Parabéns.',moninha:'Parabéns, anão.',marie:'Parabéns.',dreah:'Parabéns.',smoka:'Parabéns.',euros:'Parabéns.',arthur:'Parabéns (da cadeia).'};
   if(window.__alog&&au) __alog(JSON.stringify({ev:'sfx',k:'parabens',t0:0,vol:1}));
   const zoomOn=id=>{ const ex=id==='arthur'?'preso_parabens':'parabens'; Call.set(id,ex); Call.speak(id,true); Call.zoom(id); Call.bubble(id,'PARABÉNS',2200); if(Call.zt){ const b=document.createElement('div'); b.className='bub'; b.textContent=line[id].toUpperCase(); Call.zt.appendChild(b); } };
